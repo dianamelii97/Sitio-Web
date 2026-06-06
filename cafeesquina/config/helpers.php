@@ -25,6 +25,12 @@ function ce_app_base_path(): string
 
     $base = str_replace('\\', '/', (string) $base);
 
+    // Normalize access through Laravel's public front controller.
+    // Si la URL de entrada incluye /public/index.php, la ruta base no debe contener /public.
+    if (str_ends_with($base, '/public')) {
+        $base = substr($base, 0, -strlen('/public')) ?: '';
+    }
+
     if ($base === '/' || $base === '') {
         return '';
     }

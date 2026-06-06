@@ -1,6 +1,13 @@
 <IfModule mod_rewrite.c>
+    Options +FollowSymLinks -MultiViews
+    DirectoryIndex index.php
+
     RewriteEngine On
     RewriteBase /Sitio-Web/
+
+    # Compatibilidad con URLs que incluyen /public directamente
+    RewriteRule ^public/?$ /Sitio-Web/ [R=301,L]
+    RewriteRule ^public/(.*)$ index.php [L]
 
     # uploads: carpeta física o enlace simbólico en la raíz del proyecto
     RewriteRule ^uploads/(.*)$ cafeesquina/uploads/$1 [L]
@@ -10,6 +17,8 @@
     RewriteCond %{REQUEST_FILENAME} -d
     RewriteRule ^ - [L]
 
-    # Todo al front controller unificado
-    RewriteRule ^ index.php [L]
+    # Redirigir el resto al front controller unificado
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule . index.php [L]
 </IfModule>

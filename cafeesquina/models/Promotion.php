@@ -6,9 +6,12 @@ class Promotion
 {
     public function active(): array
     {
-        return db()->query(
-            "SELECT * FROM promotions WHERE active = 1 AND start_date <= CURDATE() AND end_date >= CURDATE() ORDER BY end_date"
-        )->fetchAll();
+        $today = date('Y-m-d');
+        $s = db()->prepare(
+            'SELECT * FROM promotions WHERE active = 1 AND start_date <= ? AND end_date >= ? ORDER BY end_date'
+        );
+        $s->execute([$today, $today]);
+        return $s->fetchAll();
     }
 
     public function all(): array
@@ -43,8 +46,11 @@ class Promotion
 
     public function countActive(): int
     {
-        return (int) db()->query(
-            "SELECT COUNT(*) FROM promotions WHERE active=1 AND start_date<=CURDATE() AND end_date>=CURDATE()"
-        )->fetchColumn();
+        $today = date('Y-m-d');
+        $s = db()->prepare(
+            'SELECT COUNT(*) FROM promotions WHERE active=1 AND start_date <= ? AND end_date >= ?'
+        );
+        $s->execute([$today, $today]);
+        return (int) $s->fetchColumn();
     }
 }

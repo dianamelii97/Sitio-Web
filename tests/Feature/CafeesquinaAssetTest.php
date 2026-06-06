@@ -30,6 +30,38 @@ class CafeesquinaAssetTest extends TestCase
         $this->assertSame('/Sitio-Web/menu', base_url('menu'));
     }
 
+    public function test_base_path_strips_public_directory(): void
+    {
+        $_SERVER['SCRIPT_NAME'] = '/Sitio-Web/public/index.php';
+
+        $this->assertSame('/Sitio-Web', ce_app_base_path());
+        $this->assertSame('/Sitio-Web/assets/css/cafeesquina.css', asset_url('css/cafeesquina.css'));
+        $this->assertSame('/Sitio-Web/menu', base_url('menu'));
+    }
+
+    public function test_public_path_routes_to_menu(): void
+    {
+        $response = $this->get('/public/menu');
+
+        $response->assertStatus(200);
+    }
+
+    public function test_public_root_routes_to_home(): void
+    {
+        $response = $this->get('/public');
+
+        $response->assertStatus(200);
+        $response->assertSee('Menú');
+    }
+
+    public function test_root_routes_to_home(): void
+    {
+        $response = $this->get('/');
+
+        $response->assertStatus(200);
+        $response->assertSee('Menú');
+    }
+
     public function test_windows_backslash_base_path_is_normalized(): void
     {
         $_SERVER['SCRIPT_NAME'] = '/index.php';

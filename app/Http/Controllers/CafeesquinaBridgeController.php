@@ -20,6 +20,12 @@ class CafeesquinaBridgeController extends Controller
             $route = ltrim(substr($route, strlen($base)), '/');
         }
 
+        if (str_starts_with($route, 'public/')) {
+            $route = substr($route, strlen('public/'));
+        } elseif ($route === 'public') {
+            $route = '';
+        }
+
         require_once base_path('cafeesquina/router.php');
 
         ob_start();

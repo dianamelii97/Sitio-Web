@@ -12,9 +12,13 @@ $defaults = [
 if (function_exists('env')) {
     $driver = env('DB_CONNECTION', 'mysql');
     if ($driver === 'sqlite') {
+        $database = env('DB_DATABASE', ':memory:');
+        if ($database !== ':memory:' && !str_starts_with($database, '/') && !preg_match('/^[A-Za-z]:[\\\\\/]/', $database)) {
+            $database = dirname(__DIR__, 2) . '/' . $database;
+        }
         return [
             'driver' => 'sqlite',
-            'database' => env('DB_DATABASE', ':memory:'),
+            'database' => $database,
         ];
     }
 
